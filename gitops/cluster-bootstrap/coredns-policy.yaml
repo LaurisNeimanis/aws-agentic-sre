@@ -1,0 +1,21 @@
+# Apply before enabling strict mode. Use the foundation API subnet CIDRs if they differ.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  namespace: kube-system
+  name: aws-agentic-sre-coredns
+spec:
+  podSelector: {matchLabels: {k8s-app: kube-dns}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
+  egress:
+    - to:
+        - ipBlock: {cidr: 10.76.32.0/27}
+        - ipBlock: {cidr: 10.76.32.32/27}
+        - ipBlock: {cidr: 172.20.0.1/32}
+      ports: [{port: 443, protocol: TCP}]
+    - to:
+        - ipBlock: {cidr: 169.254.169.253/32}
+        - ipBlock: {cidr: 10.76.0.2/32}
+      ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]

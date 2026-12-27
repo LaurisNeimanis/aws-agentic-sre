@@ -1,0 +1,5 @@
+# The shop workload plus the Ops Agent read supplement (Terraform ops_agent_read_networkpolicies): the managed
+# investigator's Kubernetes group gets the single NetworkPolicy read that the standard investigator holds.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [../shop, ops-agent-supplement.yaml]

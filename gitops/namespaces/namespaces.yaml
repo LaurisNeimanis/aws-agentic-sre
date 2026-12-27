@@ -1,0 +1,23 @@
+# The project namespaces enforce the Pod Security `restricted` profile.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-agent
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+# The shop namespace holds the checkout worker, the workload that the investigations examine.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+# Created here so that its NetworkPolicies exist before the CloudWatch Observability add-on starts. The add-on's agent and
+# Fluent Bit run on the host network and need privileged host paths, so this namespace carries no Pod Security enforcement
+# label. Only its operator Pod uses the Pod network.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: amazon-cloudwatch

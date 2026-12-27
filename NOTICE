@@ -1,0 +1,9 @@
+aws-agentic-sre
+Copyright 2026 Lauris Neimanis
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It deploys, but does not redistribute, third-party software. Their licences and provenance are listed in THIRD-PARTY.md.
+
+The AWS instructions in gitops/holmes/values.yaml are adapted from the HolmesGPT Helm chart, and the two cases in
+docs/evidence/v1/reference quote HolmesGPT's evaluation fixtures (https://github.com/HolmesGPT/holmesgpt, Apache-2.0).

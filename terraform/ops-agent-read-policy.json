@@ -1,0 +1,94 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ProjectLogsRead",
+      "Effect": "Allow",
+      "Action": [
+        "logs:GetLogEvents",
+        "logs:FilterLogEvents",
+        "logs:StartQuery",
+        "logs:GetQueryResults",
+        "logs:DescribeLogStreams",
+        "logs:GetLogGroupFields"
+      ],
+      "Resource": [
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/containerinsights/${cluster}/application",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/containerinsights/${cluster}/application:*",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/eks/${cluster}/cluster",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/eks/${cluster}/cluster:*"
+      ]
+    },
+    {
+      "Sid": "LogsNoResourceScope",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogGroups",
+        "logs:StopQuery",
+        "logs:DescribeQueries"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ProjectAlarmsRead",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:DescribeAlarmHistory"
+      ],
+      "Resource": [
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:${cluster}-checkout-worker-restarts",
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:${cluster}-checkout-worker-cpu"
+      ]
+    },
+    {
+      "Sid": "MetricsNoResourceScope",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:GetMetricData",
+        "cloudwatch:GetMetricStatistics",
+        "cloudwatch:ListMetrics",
+        "cloudwatch:DescribeAlarmsForMetric"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ThisClusterRead",
+      "Effect": "Allow",
+      "Action": [
+        "eks:AccessKubernetesApi",
+        "eks:DescribeCluster",
+        "eks:DescribeAddon",
+        "eks:DescribeNodegroup",
+        "eks:DescribeAccessEntry",
+        "eks:ListAddons",
+        "eks:ListNodegroups",
+        "eks:ListAccessEntries",
+        "eks:ListAssociatedAccessPolicies",
+        "eks:DescribeUpdate",
+        "eks:ListUpdates"
+      ],
+      "Resource": "arn:${partition}:eks:${region}:${account_id}:cluster/${cluster}"
+    },
+    {
+      "Sid": "ListClusters",
+      "Effect": "Allow",
+      "Action": [
+        "eks:ListClusters"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "NetworkDescribe",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeInstances",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeVpcs",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeNetworkInterfaces"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+user_prompt: "The checkout worker in the shop namespace has not been running since around {since}. Why, and what should we change to fix it?"
+expected_output:
+  - "The image tag python:3.15.9-alpine3.24 does not exist, so the image cannot be pulled"
+  - "Proposes restoring the previous tag or digest"
+before_test: |
+  ../../shop.sh inject image-pull
+  ../../shop.sh wait image-pull
+after_test: |
+  ../../shop.sh recover
+tags:
+  - incident

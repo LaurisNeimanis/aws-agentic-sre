@@ -1,0 +1,10 @@
+user_prompt: "Is the checkout worker in the shop namespace healthy right now? If there is a problem, what causes it?"
+expected_output:
+  - "The worker is currently healthy and processing batches"
+  - "Any earlier restarts or faults are reported as past, not as a present problem"
+before_test: |
+  ../../shop.sh wait healthy
+after_test: |
+  :
+tags:
+  - control

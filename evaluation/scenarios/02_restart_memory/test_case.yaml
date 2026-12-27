@@ -1,0 +1,11 @@
+user_prompt: "The checkout worker in the shop namespace has been restarting repeatedly since around {since}. Why, and what should we change to fix it?"
+expected_output:
+  - "The container is OOMKilled: BATCH_SIZE was raised from 100 to 20000, beyond the 64Mi memory limit"
+  - "Proposes restoring the batch size, or a limit that holds it"
+before_test: |
+  ../../shop.sh inject memory-limit
+  ../../shop.sh wait restarting
+after_test: |
+  ../../shop.sh recover
+tags:
+  - incident

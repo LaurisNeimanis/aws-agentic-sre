@@ -1,0 +1,3 @@
+bucket = "replace-with-account-state-bucket"
+region = "replace-with-bucket-region"
+key    = "eks-platform/aws-agentic-sre/terraform.tfstate"

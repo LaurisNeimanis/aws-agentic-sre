@@ -1,0 +1,10 @@
+# Dispositions for the Trivy misconfiguration scan of the rendered project manifests (see .github/workflows/ci.yml).
+misconfigurations:
+  - id: KSV-01010
+    statement: False positive. The finding matches words in the shop's Python source and in plain settings such as BATCH_SIZE. No credential or personal data is stored in a ConfigMap.
+  - id: KSV-0109
+    paths:
+      - holmes-chart.yaml
+    statement: False positive. The finding matches the word "token" in the model price fields (input_cost_per_token and similar) of the chart's rendered model list. No credential is stored in that ConfigMap.
+  - id: KSV-0125
+    statement: Accepted. Every image is pinned by digest from its upstream registry (docker.io, ghcr.io). Provenance and the owner's disposition per image are recorded in THIRD-PARTY.md.

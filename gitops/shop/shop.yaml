@@ -1,0 +1,51 @@
+# The shop's checkout worker. One Pod with a stable name.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-all
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkout-worker
+spec:
+  clusterIP: None
+  selector: {app: checkout-worker}
+  ports: [{port: 8080}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: checkout-worker
+spec:
+  replicas: 1
+  serviceName: checkout-worker
+  # Parallel, so that reverting a Pod template that never became Ready replaces the Pod (the default OrderedReady policy
+  # waits for it forever: the documented forced-rollback limitation, measured on Kubernetes 1.37).
+  podManagementPolicy: Parallel
+  selector: {matchLabels: {app: checkout-worker}}
+  template:
+    metadata: {labels: {app: checkout-worker}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: worker
+          image: docker.io/library/python:3.15.2-alpine3.24@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+          command: [python, -B, /app/worker.py]
+          resources: {requests: {cpu: 10m, memory: 32Mi}, limits: {cpu: 100m, memory: 64Mi}}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: code, mountPath: /app, readOnly: true}
+            - {name: config, mountPath: /etc/checkout, readOnly: true}
+      volumes:
+        - name: code
+          configMap: {name: checkout-code}
+        - name: config
+          configMap: {name: checkout-config}

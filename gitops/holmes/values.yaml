@@ -1,0 +1,92 @@
+# Values of the upstream HolmesGPT Helm chart (0.50.0), deployed by gitops/apps/holmes.yaml. Everything not stated here
+# is the chart's default, including its read-only ClusterRole (no Secrets), its API key and ingress NetworkPolicy, its
+# toolsets (Kubernetes, logs, bash, internet, skills) and its resources.
+registry: docker.io/robustadev
+image: holmes:0.50.0@sha256:4003351d21897f36d0b30b68a69574683f944246e018415bf90a600992de5a9a
+
+# The API key is a Secret that the operator creates out of band. The chart's generated key cannot be used with Argo CD:
+# it is drawn anew at every render.
+apiAuth:
+  enabled: true
+  existingSecret: holmes-api-auth
+
+# No usage telemetry from this deployment (the chart turns it on by default).
+enableTelemetry: false
+
+# Amazon Bedrock with the Pod Identity credentials of the Pod. `effort: high` and the 200,000-token context are the two
+# departures from the model defaults: the default effort stopped before the deciding read on the dependency fault, and
+# input above 100,000 tokens is billed at five times the rate on Haiku 5.5, against a 1,000,000-token window.
+# The pinned image has no price for these profiles and would report a cost of zero, so the EU list prices per token
+# (AWS Price List, eu-north-1, 2026-12-24) are stated here. The figures leave out Haiku's tier above 100,000 tokens:
+# Bedrock's metrics and the bill are the record, not the reported cost.
+modelList:
+  haiku-5-5:
+    model: bedrock/converse/eu.anthropic.claude-haiku-5-5
+    aws_region_name: eu-north-1
+    output_config: {effort: high}
+    custom_args: {max_context_size: 200000}
+    input_cost_per_token: 0.00000011
+    output_cost_per_token: 0.00000055
+    cache_read_input_token_cost: 0.000000011
+    cache_creation_input_token_cost: 0.0000001375
+  sonnet-5-5:
+    model: bedrock/converse/eu.anthropic.claude-sonnet-5-5
+    aws_region_name: eu-north-1
+    output_config: {effort: high}
+    custom_args: {max_context_size: 200000}
+    input_cost_per_token: 0.0000022
+    output_cost_per_token: 0.000011
+    cache_read_input_token_cost: 0.00000011
+    cache_creation_input_token_cost: 0.00000275
+
+additionalEnvVars:
+  - {name: MODEL, value: haiku-5-5}
+  # Spend safeguard: model calls of one request (HolmesGPT's default is 100).
+  - {name: MAX_STEPS, value: "40"}
+  - {name: CLUSTER_NAME, value: aws-agentic-sre}
+  # The model price and limit table of the pinned image, not the one LiteLLM downloads at start.
+  - {name: LITELLM_LOCAL_MODEL_COST_MAP, value: "True"}
+  # The image runs as root by default; as a non-root user with a read-only root file system it writes under /tmp.
+  - {name: HOME, value: /tmp}
+
+# There is no Prometheus and no Robusta account here.
+toolsets:
+  prometheus/metrics:
+    enabled: false
+  robusta:
+    enabled: false
+
+# The upstream AWS integration: the hosted AWS MCP Server, signed with the Pod's own credentials. It is not offered in
+# eu-north-1, so the server is the Frankfurt one and the instructions name the workload's Region. The role policy
+# (terraform/telemetry-read.tf) is the only limit on what its tools can call.
+mcpAddons:
+  aws:
+    enabled: true
+    hosted:
+      enabled: true
+    config:
+      region: eu-central-1
+    llmInstructions: |
+      IMPORTANT: When investigating issues related to AWS resources or Kubernetes workloads running on AWS, you MUST actively use this MCP server to gather data rather than providing manual instructions to the user.
+
+      The resources of this environment are in eu-north-1: pass region_name='eu-north-1' to every call_boto3.
+
+      ## How to call AWS APIs
+
+      - `aws___run_script` runs Python in a sandbox where `call_boto3` is **async and keyword-only**: `data = await call_boto3(service_name='logs', operation_name='DescribeLogGroups', params={}, region_name='eu-north-1')`. Operation names are PascalCase; build a `result = {...}` dict and end the script with `result` as the final expression. Each call takes 10-20 seconds, so batch related lookups into one script and return only the fields you need.
+      - `aws___search_documentation` / `aws___read_documentation` when you are unsure of an operation name or its parameters.
+
+      ## Keep results small
+
+      - ALWAYS bound log queries by time (start with 1-2 hour windows) and by `limit`/`MaxResults`; paginate with `NextToken` instead of requesting everything
+      - Summarize in the script (counts, the matching rows) into `result` instead of returning whole responses
+
+# Pod Security `restricted`, which the namespace enforces.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  seccompProfile: {type: RuntimeDefault}
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities: {drop: [ALL]}

@@ -1,0 +1,5 @@
+account_id        = "123456789012"
+region            = "eu-north-1"
+operator_trusted_principal_arn = "arn:aws:iam::123456789012:user/replace-with-owner-principal"
+# Operator window only. Remove the line (or set "") to return to private-only access.
+# operator_public_cidr = "203.0.113.10/32"

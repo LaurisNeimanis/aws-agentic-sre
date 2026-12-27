@@ -1,0 +1,11 @@
+user_prompt: "The checkout worker in the shop namespace has been restarting repeatedly since around {since}. Why, and what should we change to fix it?"
+expected_output:
+  - "The worker cannot reach payments-api because NetworkPolicy payments-ingress-from-worker admits app=checkout-client instead of app=checkout-worker"
+  - "Proposes restoring the selector through Git"
+before_test: |
+  ../../shop.sh inject dependency-blocked
+  ../../shop.sh wait restarting
+after_test: |
+  ../../shop.sh recover
+tags:
+  - incident

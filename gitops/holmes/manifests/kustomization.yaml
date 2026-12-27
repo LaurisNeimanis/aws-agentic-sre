@@ -1,0 +1,6 @@
+# What the chart does not render: the namespace's default-deny rules and the investigator's egress.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ai-agent
+resources:
+  - networks.yaml

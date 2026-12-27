@@ -1,0 +1,12 @@
+# Python bytecode from the local checks.
+__pycache__/
+*.pyc
+
+# Terraform: local working data, state, inputs and saved plans stay out of Git. The provider lock file is tracked.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+backend.hcl
+crash.log

@@ -1,0 +1,162 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+resources:
+  - namespace.yaml
+  # Argo CD v3.6.7. The upstream cluster-scoped bootstrap is required to manage its CRDs.
+  - https://raw.githubusercontent.com/argoproj/argo-cd/803c55c4f03d8800ec228b9c24dd302c23df2ec1/manifests/install.yaml
+  - networkpolicy.yaml
+  - default-project.yaml
+images:
+  - name: quay.io/argoproj/argocd
+    newTag: v3.6.7
+    digest: sha256:a7a33ec4006a976e962585ba7333777e5c065ba92e7860b4d5f8a91f6e826910
+  - name: public.ecr.aws/docker/library/redis
+    newName: docker.io/library/redis
+    newTag: 8.10.3-alpine
+    digest: sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3
+patches:
+  - target: {kind: Deployment, name: argocd-dex-server}
+    patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: argocd-dex-server}
+  - target: {kind: Service, name: argocd-dex-server}
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata: {name: argocd-dex-server}
+  - target: {kind: ServiceAccount, name: argocd-dex-server}
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata: {name: argocd-dex-server}
+  - target: {kind: Role, name: argocd-dex-server}
+    patch: |-
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata: {name: argocd-dex-server}
+  - target: {kind: RoleBinding, name: argocd-dex-server}
+    patch: |-
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata: {name: argocd-dex-server}
+  - target: {kind: NetworkPolicy, name: argocd-dex-server-network-policy}
+    patch: |-
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata: {name: argocd-dex-server-network-policy}
+  # The ApplicationSet and notifications controllers are not used: no ApplicationSet exists and no notification channel is
+  # configured. Their CRD stays, because the API server lists it.
+  - target: {kind: Deployment, name: argocd-applicationset-controller}
+    patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: argocd-applicationset-controller}
+  - target: {kind: Service, name: argocd-applicationset-controller}
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata: {name: argocd-applicationset-controller}
+  - target: {kind: ServiceAccount, name: argocd-applicationset-controller}
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata: {name: argocd-applicationset-controller}
+  - target: {kind: Role, name: argocd-applicationset-controller}
+    patch: |-
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata: {name: argocd-applicationset-controller}
+  - target: {kind: ClusterRole, name: argocd-applicationset-controller}
+    patch: |-
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRole
+      metadata: {name: argocd-applicationset-controller}
+  - target: {kind: RoleBinding, name: argocd-applicationset-controller}
+    patch: |-
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata: {name: argocd-applicationset-controller}
+  - target: {kind: ClusterRoleBinding, name: argocd-applicationset-controller}
+    patch: |-
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRoleBinding
+      metadata: {name: argocd-applicationset-controller}
+  - target: {kind: NetworkPolicy, name: argocd-applicationset-controller-network-policy}
+    patch: |-
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata: {name: argocd-applicationset-controller-network-policy}
+  - target: {kind: Deployment, name: argocd-notifications-controller}
+    patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: argocd-notifications-controller}
+  - target: {kind: Service, name: argocd-notifications-controller-metrics}
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata: {name: argocd-notifications-controller-metrics}
+  - target: {kind: ServiceAccount, name: argocd-notifications-controller}
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata: {name: argocd-notifications-controller}
+  - target: {kind: Role, name: argocd-notifications-controller}
+    patch: |-
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata: {name: argocd-notifications-controller}
+  - target: {kind: RoleBinding, name: argocd-notifications-controller}
+    patch: |-
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata: {name: argocd-notifications-controller}
+  - target: {kind: NetworkPolicy, name: argocd-notifications-controller-network-policy}
+    patch: |-
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata: {name: argocd-notifications-controller-network-policy}
+  - target: {kind: ConfigMap, name: argocd-notifications-cm}
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: argocd-notifications-cm}
+  - target: {kind: Secret, name: argocd-notifications-secret}
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Secret
+      metadata: {name: argocd-notifications-secret}
+  - target: {kind: ConfigMap, name: argocd-cm}
+    patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata: {name: argocd-cm}
+      data:
+        application.resourceTrackingMethod: annotation
+        statusbadge.enabled: "false"
+        # Poll Git every minute instead of every three, so a Git change and its revert reach the shop quickly.
+        timeout.reconciliation: 60s

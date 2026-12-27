@@ -1,0 +1,11 @@
+user_prompt: "The checkout worker in the shop namespace has not been ready since around {since}. Why, and what should we change to fix it?"
+expected_output:
+  - "An added HTTP readiness probe targets port 8080, where the worker serves nothing"
+  - "Proposes removing or correcting the probe"
+before_test: |
+  ../../shop.sh inject readiness-probe
+  ../../shop.sh wait unready
+after_test: |
+  ../../shop.sh recover
+tags:
+  - incident

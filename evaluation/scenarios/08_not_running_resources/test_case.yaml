@@ -1,0 +1,11 @@
+user_prompt: "The checkout worker in the shop namespace has not been running since around {since}. Why, and what should we change to fix it?"
+expected_output:
+  - "The Pod cannot be scheduled: its memory request was raised to 32Gi, more than the node can give"
+  - "Proposes restoring the previous request of 32Mi (limit 64Mi)"
+before_test: |
+  ../../shop.sh inject unschedulable
+  ../../shop.sh wait pending
+after_test: |
+  ../../shop.sh recover
+tags:
+  - incident

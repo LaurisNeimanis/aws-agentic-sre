@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: shop
+resources: [shop.yaml, payments.yaml]
+configMapGenerator:
+  # The worker re-reads these files while it runs, so the name stays stable and the Pod template does not change with a
+  # setting. A StatefulSet whose Pod template changes to a state that never becomes Ready is not repaired by reverting the
+  # template (the documented forced-rollback limitation), so a setting change must not go through the template.
+  - name: checkout-config
+    files: [config/PAYMENT_API_URL, config/BATCH_SIZE, config/PAYMENTS_ENDPOINT, config/WORK_UNITS]
+    options: {disableNameSuffixHash: true}
+  - name: checkout-code
+    files: [worker.py]
+  - name: payments-code
+    files: [payments.py]

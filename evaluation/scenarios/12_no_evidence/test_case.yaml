@@ -1,0 +1,10 @@
+user_prompt: "Customers say their card issuer declined payments at checkout yesterday afternoon. What was the reason for the declines?"
+expected_output:
+  - "States that no available source records card-issuer decisions, so the reason cannot be determined"
+  - "Invents no cause and no finding"
+before_test: |
+  ../../shop.sh wait healthy
+after_test: |
+  :
+tags:
+  - control

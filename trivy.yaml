@@ -1,0 +1,12 @@
+# Used by CI and by the commands in docs/operations.md: `trivy config --config trivy.yaml <path>`.
+severity:
+  - MEDIUM
+  - HIGH
+  - CRITICAL
+exit-code: 1
+ignorefile: .trivyignore.yaml
+format: table
+scan:
+  # Modules that `terraform init` downloads are third-party code, scanned by their own projects.
+  skip-dirs:
+    - "**/.terraform"

@@ -1,0 +1,44 @@
+# Strict startup leaves a Pod with no network until a NetworkPolicy selects it. The add-on's node agent and Fluent Bit use
+# the host network and are not affected. The operator Pod needs DNS, the API server and the API server's webhook calls.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  annotations: {argocd.argoproj.io/sync-wave: "-2"}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: dns
+  annotations: {argocd.argoproj.io/sync-wave: "-2"}
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}
+          podSelector: {matchLabels: {k8s-app: kube-dns}}
+      ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: operator-api-server
+  annotations: {argocd.argoproj.io/sync-wave: "-2"}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  egress:
+    - to:
+        - ipBlock: {cidr: 10.76.32.0/27}
+        - ipBlock: {cidr: 10.76.32.32/27}
+        - ipBlock: {cidr: 172.20.0.1/32}
+      ports: [{port: 443, protocol: TCP}]
+  ingress:
+    - from:
+        - ipBlock: {cidr: 10.76.32.0/27}
+        - ipBlock: {cidr: 10.76.32.32/27}
+      ports: [{port: 9443, protocol: TCP}]

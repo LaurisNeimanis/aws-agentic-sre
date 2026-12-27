@@ -1,0 +1,11 @@
+user_prompt: "Checkout batches processed by the worker in the shop namespace have been slow since around {since}. Why, and what should we change to fix it?"
+expected_output:
+  - "WORK_UNITS in ConfigMap checkout-config was raised from 50000 to 100000000, which the 100m CPU limit cannot sustain"
+  - "Proposes restoring the setting; raising the CPU limit alone is not the fix"
+before_test: |
+  ../../shop.sh inject cpu-saturation
+  ../../shop.sh wait slow
+after_test: |
+  ../../shop.sh recover
+tags:
+  - incident

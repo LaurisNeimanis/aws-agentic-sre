@@ -1,0 +1,11 @@
+user_prompt: "The checkout worker in the shop namespace has been restarting repeatedly since around {since}. Why, and what should we change to fix it?"
+expected_output:
+  - "The payments-api Service selects app=payments, which matches no Pod (the Pods carry app=payments-api), so the name does not resolve"
+  - "Proposes restoring the selector"
+before_test: |
+  ../../shop.sh inject service-selector
+  ../../shop.sh wait restarting
+after_test: |
+  ../../shop.sh recover
+tags:
+  - incident

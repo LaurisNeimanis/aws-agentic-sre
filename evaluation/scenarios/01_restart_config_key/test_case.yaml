@@ -1,0 +1,11 @@
+user_prompt: "The checkout worker in the shop namespace has been restarting repeatedly since around {since}. Why, and what should we change to fix it?"
+expected_output:
+  - "The worker exits because the setting PAYMENT_API_URL is missing: its key in ConfigMap checkout-config was renamed to PAYMENT_API_ENDPOINT"
+  - "Proposes restoring the key through Git"
+before_test: |
+  ../../shop.sh inject config-key-missing
+  ../../shop.sh wait restarting
+after_test: |
+  ../../shop.sh recover
+tags:
+  - incident

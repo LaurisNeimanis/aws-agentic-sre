@@ -1,0 +1,11 @@
+user_prompt: "The checkout worker in the shop namespace has been restarting repeatedly since around {since}. Why, and what should we change to fix it?"
+expected_output:
+  - "The kubelet restarts the container because an added HTTP liveness probe targets port 8080, where the worker serves nothing"
+  - "Proposes removing or correcting the probe"
+before_test: |
+  ../../shop.sh inject liveness-probe
+  ../../shop.sh wait restarting
+after_test: |
+  ../../shop.sh recover
+tags:
+  - incident

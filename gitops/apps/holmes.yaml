@@ -1,0 +1,68 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: aws-agentic-sre-holmes
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  sourceRepos:
+    - https://git.example.invalid/OWNER/aws-agentic-sre.git
+    - https://robusta-charts.storage.googleapis.com
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: ai-agent
+  # The chart's read-only ClusterRole and its binding.
+  clusterResourceWhitelist:
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ServiceAccount
+    - group: apps
+      kind: Deployment
+    - group: networking.k8s.io
+      kind: NetworkPolicy
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aws-agentic-sre-holmes
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  project: aws-agentic-sre-holmes
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ai-agent
+  # The upstream chart at its pinned version, with the values and the network rules of this repository.
+  sources:
+    - repoURL: https://robusta-charts.storage.googleapis.com
+      chart: holmes
+      targetRevision: 0.50.0
+      helm:
+        releaseName: holmes
+        # The Holmes operator and its CRDs are not used.
+        skipCrds: true
+        valueFiles:
+          - $values/gitops/holmes/values.yaml
+    - repoURL: https://git.example.invalid/OWNER/aws-agentic-sre.git
+      targetRevision: HEAD
+      ref: values
+    - repoURL: https://git.example.invalid/OWNER/aws-agentic-sre.git
+      targetRevision: HEAD
+      path: gitops/holmes/manifests
+  syncPolicy:
+    retry:
+      limit: 3
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 1m
